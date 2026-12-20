@@ -534,15 +534,6 @@ if st.query_params.get("page") != selected_page:
 st.sidebar.space("small")
 data_available = all((DATA_DIR / f).exists() for f in ("ratings.dat", "users.dat", "movies.dat"))
 dataset_download_error = ""
-if not data_available:
-    # On a fresh deployment (e.g. Streamlit Community Cloud) the raw dataset is
-    # not committed to the repo; download it once from GroupLens on first launch.
-    with st.spinner("First launch: downloading MovieLens 1M dataset (~6 MB)..."):
-        try:
-            download_movielens_1m(PROJECT_ROOT)
-        except Exception as exc:
-            dataset_download_error = str(exc)
-    data_available = all((DATA_DIR / f).exists() for f in ("ratings.dat", "users.dat", "movies.dat"))
 
 if "active_data" not in st.session_state:
     st.session_state["active_data"] = None
@@ -586,18 +577,26 @@ if selected_page == "Data":
         ) or "Use default MovieLens 1M"
 
         if source_mode == "Use default MovieLens 1M":
-            if st.button("Load MovieLens 1M dataset", type="primary", icon=":material/play_arrow:", disabled=not data_available):
-                st.session_state["active_data"] = load_default_dataset()
-                st.session_state["dataset_name"] = "MovieLens 1M (default)"
-                st.session_state["dataset_key"] = "ml1m_default"
-                st.success("Loaded MovieLens 1M dataset!")
-            if not data_available:
-                detail = (
-                    f"Download error: {dataset_download_error}"
-                    if dataset_download_error
-                    else "Run `python download_data.py` and reload the app."
-                )
-                st.error(f"MovieLens 1M files are not available in `data/ml-1m/`. {detail}")
+            load_label = "Load MovieLens 1M dataset" if data_available else "Download & load MovieLens 1M dataset"
+            if st.button(load_label, type="primary", icon=":material/play_arrow:"):
+                if not data_available:
+                    with st.spinner("Downloading MovieLens 1M dataset (~6 MB)..."):
+                        try:
+                            download_movielens_1m(PROJECT_ROOT)
+                        except Exception as exc:
+                            dataset_download_error = str(exc)
+                            st.error(f"Could not download dataset: {exc}")
+                            st.stop()
+                    data_available = all((DATA_DIR / f).exists() for f in ("ratings.dat", "users.dat", "movies.dat"))
+                if data_available:
+                    with st.spinner("Loading MovieLens 1M dataset..."):
+                        st.session_state["active_data"] = load_default_dataset()
+                    st.session_state["dataset_name"] = "MovieLens 1M (default)"
+                    st.session_state["dataset_key"] = "ml1m_default"
+                    st.success("Loaded MovieLens 1M dataset!")
+                    st.rerun()
+                else:
+                    st.error("MovieLens 1M files are not available in `data/ml-1m/` after download.")
         else:
             col_u1, col_u2 = st.columns(2)
             with col_u1:
