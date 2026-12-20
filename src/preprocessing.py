@@ -91,6 +91,7 @@ def load_raw_data(data_dir: str | Path = "data/ml-1m") -> tuple[pd.DataFrame, pd
         engine="python",
         names=["user_id", "movie_id", "rating", "timestamp"],
         encoding="ISO-8859-1",
+        dtype={"user_id": "int32", "movie_id": "int32", "rating": "int8", "timestamp": "int64"},
     )
     users = pd.read_csv(
         base / "users.dat",
@@ -98,6 +99,7 @@ def load_raw_data(data_dir: str | Path = "data/ml-1m") -> tuple[pd.DataFrame, pd
         engine="python",
         names=["user_id", "gender", "age_code", "occupation_code", "zip_code"],
         encoding="ISO-8859-1",
+        dtype={"user_id": "int32", "age_code": "int16", "occupation_code": "int16"},
     )
     movies = pd.read_csv(
         base / "movies.dat",
@@ -105,6 +107,7 @@ def load_raw_data(data_dir: str | Path = "data/ml-1m") -> tuple[pd.DataFrame, pd
         engine="python",
         names=["movie_id", "title", "genres"],
         encoding="ISO-8859-1",
+        dtype={"movie_id": "int32"},
     )
     return ratings, users, movies
 
@@ -284,7 +287,15 @@ def clean_and_preprocess(
     movies_clean = movies.drop(columns=["title_raw"]).copy()
     genre_sets = movies_clean["genres"].str.split("|").apply(set)
     for g in ALL_GENRES:
-        movies_clean[f"genre_{g}"] = genre_sets.apply(lambda s, gg=g: int(gg in s))
+        movies_clean[f"genre_{g}"] = genre_sets.apply(lambda s, gg=g: int(gg in s)).astype("int8")
+
+    # Memory-friendly dtypes for repeated string columns
+    for col in ("title_clean", "display_title", "genres"):
+        if col in movies_clean.columns:
+            movies_clean[col] = movies_clean[col].astype("category")
+    for col in ("gender", "age_group", "occupation"):
+        if col in users_clean.columns:
+            users_clean[col] = users_clean[col].astype("category")
 
     # 6. Movie profiles (left join reveals real missing stats for unrated movies!)
     movie_agg = (
@@ -292,11 +303,9 @@ def clean_and_preprocess(
         .agg(n_ratings="count", mean_rating="mean", std_rating="std")
         .reset_index()
     )
-    movie_profiles_before_impute = movies_clean.merge(movie_agg, on="movie_id", how="left")
-    movie_missing_after_merge = inspect_missing(movie_profiles_before_impute, "movie_profiles_merged")
+    movie_profiles = movies_clean.merge(movie_agg, on="movie_id", how="left")
+    movie_missing_after_merge = inspect_missing(movie_profiles, "movie_profiles_merged")
     audit["merged_movie_missing"] = movie_missing_after_merge
-
-    movie_profiles = movie_profiles_before_impute.copy()
     # Unrated movies have NaN in n_ratings, mean_rating, std_rating; std_rating is also NaN when n_ratings==1
     num_impute_cols = ["year", "n_ratings", "mean_rating", "std_rating"]
     median_imputer = SimpleImputer(strategy="median")
@@ -309,11 +318,11 @@ def clean_and_preprocess(
     audit["imputation_medians"] = {
         col: float(val) for col, val in zip(num_impute_cols, median_imputer.statistics_)
     }
-    audit["unrated_movies_count"] = int(movie_profiles_before_impute["n_ratings"].isna().sum())
+    audit["unrated_movies_count"] = int(movie_profiles["n_ratings"].isna().sum() - 0)
 
     # 7. Tidy user_profiles (indexed by user_id)
-    ratings["datetime"] = pd.to_datetime(ratings["timestamp"], unit="s")
-    ratings["liked"] = (ratings["rating"] >= 4).astype(int)
+    ratings["datetime"] = pd.to_datetime(ratings["timestamp"].astype("int64"), unit="s")
+    ratings["liked"] = (ratings["rating"] >= 4).astype("int8")
 
     user_agg = ratings.groupby("user_id").agg(
         n_ratings=("rating", "count"),
@@ -331,15 +340,16 @@ def clean_and_preprocess(
     user_agg["ratings_per_day"] = user_agg["n_ratings"] / user_agg["active_days"]
     user_agg = user_agg.drop(columns=["min_ts", "max_ts"])
 
-    # Compute per-user genre share across the 18 genres
+    # Compute per-user genre share across the 18 genres (only genre columns needed)
     genre_cols = [f"genre_{g}" for g in ALL_GENRES]
     ratings_with_genres = ratings[["user_id", "movie_id"]].merge(
-        movies_clean[["movie_id", "title_clean", "display_title", "year"] + genre_cols],
+        movies_clean[["movie_id"] + genre_cols],
         on="movie_id",
         how="left",
     )
-    user_genre_means = ratings_with_genres.groupby("user_id")[genre_cols].mean()
+    user_genre_means = ratings_with_genres.groupby("user_id")[genre_cols].mean().astype("float32")
     user_genre_means.columns = [f"genre_share_{g}" for g in ALL_GENRES]
+    del ratings_with_genres
 
     user_profiles = (
         users_clean.set_index("user_id")
@@ -363,6 +373,23 @@ def clean_and_preprocess(
         ratings_clean["movie_year"] = ratings_clean["movie_year"].fillna(
             float(movies_clean["year"].median())
         )
+    # Downcast to reduce memory (important for Streamlit Community Cloud)
+    for col in ("user_id", "movie_id", "age_code", "occupation_code"):
+        if col in ratings_clean.columns:
+            ratings_clean[col] = pd.to_numeric(ratings_clean[col], errors="coerce").astype("int32")
+    for col in ("rating", "liked"):
+        if col in ratings_clean.columns:
+            ratings_clean[col] = pd.to_numeric(ratings_clean[col], errors="coerce").astype("int8")
+    if "timestamp" in ratings_clean.columns:
+        ratings_clean["timestamp"] = pd.to_numeric(ratings_clean["timestamp"], errors="coerce").astype("int64")
+    if "movie_year" in ratings_clean.columns:
+        ratings_clean["movie_year"] = pd.to_numeric(ratings_clean["movie_year"], errors="coerce").astype("float32")
+    for col in ("gender", "age_group", "occupation", "title_clean", "display_title", "genres"):
+        if col in ratings_clean.columns:
+            ratings_clean[col] = ratings_clean[col].astype("category")
+    for col in genre_cols:
+        if col in ratings_clean.columns:
+            ratings_clean[col] = ratings_clean[col].astype("int8")
 
     post_cleaning_numeric = {
         "user_n_ratings": user_profiles["n_ratings"].copy(),
@@ -371,26 +398,20 @@ def clean_and_preprocess(
     }
 
     # 9. Create unscaled, StandardScaler, and MinMaxScaler versions of user numeric features
-    X_user_raw = user_profiles[USER_NUMERIC_COLS].copy()
+    X_user_raw = user_profiles[USER_NUMERIC_COLS].astype("float32").copy()
     std_scaler = StandardScaler()
     minmax_scaler = MinMaxScaler()
     X_user_std = pd.DataFrame(
         std_scaler.fit_transform(X_user_raw),
         index=X_user_raw.index,
         columns=X_user_raw.columns,
+        dtype="float32",
     )
     X_user_minmax = pd.DataFrame(
         minmax_scaler.fit_transform(X_user_raw),
         index=X_user_raw.index,
         columns=X_user_raw.columns,
-    )
-
-    # Categorical OHE demonstration on user_profiles
-    ohe = OneHotEncoder(sparse_output=False, handle_unknown="ignore")
-    user_cat_encoded = pd.DataFrame(
-        ohe.fit_transform(user_profiles[["gender", "age_group", "occupation"]]),
-        index=user_profiles.index,
-        columns=ohe.get_feature_names_out(["gender", "age_group", "occupation"]),
+        dtype="float32",
     )
 
     audit["clean_shapes"] = {
@@ -406,12 +427,10 @@ def clean_and_preprocess(
         "users_clean": users_clean,
         "movies_clean": movies_clean.set_index("movie_id"),
         "movie_profiles": movie_profiles.set_index("movie_id"),
-        "movie_profiles_before_impute": movie_profiles_before_impute.set_index("movie_id"),
         "user_profiles": user_profiles,
         "X_user_raw": X_user_raw,
         "X_user_std": X_user_std,
         "X_user_minmax": X_user_minmax,
-        "user_cat_encoded": user_cat_encoded,
         "std_scaler": std_scaler,
         "minmax_scaler": minmax_scaler,
         "pre_cleaning_numeric": pre_cleaning_numeric,

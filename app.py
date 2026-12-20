@@ -545,14 +545,20 @@ if not data_available:
     data_available = all((DATA_DIR / f).exists() for f in ("ratings.dat", "users.dat", "movies.dat"))
 
 if "active_data" not in st.session_state:
-    if data_available:
-        st.session_state["active_data"] = load_default_dataset()
-        st.session_state["dataset_name"] = "MovieLens 1M (default)"
-        st.session_state["dataset_key"] = "ml1m_default"
-    else:
-        st.session_state["active_data"] = None
-        st.session_state["dataset_name"] = "None loaded"
-        st.session_state["dataset_key"] = "none"
+    st.session_state["active_data"] = None
+    st.session_state["dataset_name"] = "None loaded"
+    st.session_state["dataset_key"] = "none"
+
+# Auto-load the default dataset once when files are available.
+if st.session_state["active_data"] is None and data_available and not st.session_state.get("_default_load_failed"):
+    try:
+        with st.spinner("Loading MovieLens 1M dataset..."):
+            st.session_state["active_data"] = load_default_dataset()
+            st.session_state["dataset_name"] = "MovieLens 1M (default)"
+            st.session_state["dataset_key"] = "ml1m_default"
+    except Exception as exc:
+        st.session_state["_default_load_failed"] = True
+        st.sidebar.error(f"Could not auto-load dataset: {exc}")
 
 st.sidebar.caption("Active dataset")
 st.sidebar.badge(
