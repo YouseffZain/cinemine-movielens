@@ -1,5 +1,7 @@
 # CineMine: Mining MovieLens 1M to Recommend Movies and Detect Suspicious Raters
 
+**Live app:** https://cinemine-movielens.streamlit.app/
+
 **Course / Project:** Data Mining Project  
 **Team Members:**
 - Youssef Zein
@@ -62,8 +64,9 @@ To inspect the step-by-step analysis notebook, open `notebook/CineMine.ipynb` in
 
 ## Deploy on Streamlit Community Cloud
 
-The public GitHub repository is deployment-ready:
-**[YouseffZain/cinemine-movielens](https://github.com/YouseffZain/cinemine-movielens)**
+The app is live at **https://cinemine-movielens.streamlit.app/** and the public GitHub repository is **[YouseffZain/cinemine-movielens](https://github.com/YouseffZain/cinemine-movielens)**.
+
+To redeploy or deploy a fork:
 
 1. Open the prefilled deployment page:
    `https://share.streamlit.io/deploy?repository=YouseffZain%2Fcinemine-movielens&branch=main&mainModule=app.py`
