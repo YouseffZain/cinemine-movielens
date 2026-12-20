@@ -1,0 +1,647 @@
+{
+  "audit": {
+    "raw_shapes": {
+      "ratings": [
+        1000209,
+        4
+      ],
+      "users": [
+        6040,
+        5
+      ],
+      "movies": [
+        3883,
+        3
+      ]
+    },
+    "clean_shapes": {
+      "ratings_clean": [
+        1000209,
+        33
+      ],
+      "users_clean": [
+        6040,
+        6
+      ],
+      "movies_clean": [
+        3883,
+        24
+      ],
+      "user_profiles": [
+        6040,
+        32
+      ],
+      "movie_profiles": [
+        3883,
+        27
+      ]
+    },
+    "string_normalization": {
+      "non_5_digit_zip_codes": 81,
+      "trailing_article_titles_fixed": 807,
+      "gender_values_after": {
+        "male": 4331,
+        "female": 1709
+      }
+    },
+    "duplicates": {
+      "ratings_exact": 0,
+      "ratings_user_movie_pair": 0,
+      "users_id": 0,
+      "movies_id": 0,
+      "movies_same_title_year": 0
+    },
+    "error_filtering": {
+      "invalid_ratings_dropped": 0,
+      "invalid_timestamps_dropped": 0,
+      "invalid_movie_years_nulled": 0,
+      "dropped_irrelevant_columns": [
+        "zip_code",
+        "zip_prefix",
+        "gender_raw"
+      ],
+      "constant_columns_dropped": []
+    },
+    "unrated_movies_count": 177,
+    "imputation_medians": {
+      "year": 1994.0,
+      "n_ratings": 123.5,
+      "mean_rating": 3.331546012467065,
+      "std_rating": 1.0
+    }
+  },
+  "target_distribution": {
+    "total_ratings": 1000209,
+    "liked_count": 575281,
+    "liked_pct": 57.52,
+    "star_counts": {
+      "1": 56174,
+      "2": 107557,
+      "3": 261197,
+      "4": 348971,
+      "5": 226310
+    }
+  },
+  "outliers_bot_benchmark": [
+    {
+      "method": "Isolation Forest",
+      "threshold": 0.0,
+      "flagged_count": 92,
+      "true_positives": 53,
+      "false_positives": 39,
+      "accuracy": 0.9925,
+      "precision": 0.5761,
+      "recall": 0.8833,
+      "f1": 0.6974,
+      "roc_auc": 0.9975,
+      "pr_auc": 0.8132
+    },
+    {
+      "method": "Z-Score (RMS)",
+      "threshold": 2.5,
+      "flagged_count": 105,
+      "true_positives": 56,
+      "false_positives": 49,
+      "accuracy": 0.9913,
+      "precision": 0.5333,
+      "recall": 0.9333,
+      "f1": 0.6788,
+      "roc_auc": 0.9958,
+      "pr_auc": 0.5459
+    },
+    {
+      "method": "Mahalanobis",
+      "threshold": 4.1002,
+      "flagged_count": 371,
+      "true_positives": 59,
+      "false_positives": 312,
+      "accuracy": 0.9487,
+      "precision": 0.159,
+      "recall": 0.9833,
+      "f1": 0.2738,
+      "roc_auc": 0.9956,
+      "pr_auc": 0.6614
+    },
+    {
+      "method": "Std-Dev (3\u03c3)",
+      "threshold": 3.0,
+      "flagged_count": 291,
+      "true_positives": 40,
+      "false_positives": 251,
+      "accuracy": 0.9556,
+      "precision": 0.1375,
+      "recall": 0.6667,
+      "f1": 0.2279,
+      "roc_auc": 0.977,
+      "pr_auc": 0.2763
+    },
+    {
+      "method": "IQR (1.5\u00d7)",
+      "threshold": 1.5,
+      "flagged_count": 2024,
+      "true_positives": 60,
+      "false_positives": 1964,
+      "accuracy": 0.678,
+      "precision": 0.0296,
+      "recall": 1.0,
+      "f1": 0.0576,
+      "roc_auc": 0.8045,
+      "pr_auc": 0.0235
+    }
+  ],
+  "outliers_real_users": [
+    {
+      "method": "Std-Dev (3\u03c3)",
+      "flagged_users": 290,
+      "flagged_pct": 4.8,
+      "threshold": 3.0
+    },
+    {
+      "method": "IQR (1.5\u00d7)",
+      "flagged_users": 1974,
+      "flagged_pct": 32.68,
+      "threshold": 1.5
+    },
+    {
+      "method": "Z-Score (RMS)",
+      "flagged_users": 62,
+      "flagged_pct": 1.03,
+      "threshold": 2.5
+    },
+    {
+      "method": "Mahalanobis",
+      "flagged_users": 394,
+      "flagged_pct": 6.52,
+      "threshold": 4.1002
+    },
+    {
+      "method": "Isolation Forest",
+      "flagged_users": 91,
+      "flagged_pct": 1.51,
+      "threshold": 0.0
+    }
+  ],
+  "classification": [
+    {
+      "model": "HistGradientBoosting",
+      "accuracy": 0.7395,
+      "precision": 0.7468,
+      "recall": 0.8277,
+      "f1": 0.7851,
+      "roc_auc": 0.8123,
+      "pr_auc": 0.845,
+      "cv_roc_auc_mean": 0.8067,
+      "cv_roc_auc_std": 0.0001,
+      "cv_f1_mean": 0.7813,
+      "fit_seconds": 75.14
+    },
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.7367,
+      "precision": 0.7455,
+      "recall": 0.8231,
+      "f1": 0.7824,
+      "roc_auc": 0.8072,
+      "pr_auc": 0.8399,
+      "cv_roc_auc_mean": 0.8016,
+      "cv_roc_auc_std": 0.0001,
+      "cv_f1_mean": 0.7785,
+      "fit_seconds": 12.93
+    },
+    {
+      "model": "Random Forest",
+      "accuracy": 0.7365,
+      "precision": 0.741,
+      "recall": 0.833,
+      "f1": 0.7843,
+      "roc_auc": 0.8061,
+      "pr_auc": 0.8384,
+      "cv_roc_auc_mean": 0.8019,
+      "cv_roc_auc_std": 0.0001,
+      "cv_f1_mean": 0.7808,
+      "fit_seconds": 48.53
+    },
+    {
+      "model": "Decision Tree",
+      "accuracy": 0.7328,
+      "precision": 0.7416,
+      "recall": 0.8217,
+      "f1": 0.7796,
+      "roc_auc": 0.8031,
+      "pr_auc": 0.8355,
+      "cv_roc_auc_mean": 0.7967,
+      "cv_roc_auc_std": 0.0005,
+      "cv_f1_mean": 0.7754,
+      "fit_seconds": 41.83
+    },
+    {
+      "model": "Gaussian Naive Bayes",
+      "accuracy": 0.6636,
+      "precision": 0.7466,
+      "recall": 0.6282,
+      "f1": 0.6823,
+      "roc_auc": 0.7228,
+      "pr_auc": 0.7479,
+      "cv_roc_auc_mean": 0.7176,
+      "cv_roc_auc_std": 0.0017,
+      "cv_f1_mean": 0.6705,
+      "fit_seconds": 10.87
+    },
+    {
+      "model": "Baseline (Majority)",
+      "accuracy": 0.5752,
+      "precision": 0.5752,
+      "recall": 1.0,
+      "f1": 0.7303,
+      "roc_auc": 0.5,
+      "pr_auc": 0.5752,
+      "cv_roc_auc_mean": 0.5,
+      "cv_roc_auc_std": 0.0,
+      "cv_f1_mean": 0.7303,
+      "fit_seconds": 5.78
+    }
+  ],
+  "classification_scaling": [
+    {
+      "model": "Logistic Regression",
+      "scaling": "Unscaled",
+      "accuracy": 0.705,
+      "f1": 0.7582,
+      "roc_auc": 0.7602
+    },
+    {
+      "model": "Logistic Regression",
+      "scaling": "StandardScaler",
+      "accuracy": 0.7051,
+      "f1": 0.7584,
+      "roc_auc": 0.7618
+    },
+    {
+      "model": "KNN (k=25)",
+      "scaling": "Unscaled",
+      "accuracy": 0.6561,
+      "f1": 0.7282,
+      "roc_auc": 0.6955
+    },
+    {
+      "model": "KNN (k=25)",
+      "scaling": "StandardScaler",
+      "accuracy": 0.697,
+      "f1": 0.7554,
+      "roc_auc": 0.7455
+    },
+    {
+      "model": "HistGradientBoosting",
+      "scaling": "Unscaled",
+      "accuracy": 0.7057,
+      "f1": 0.7596,
+      "roc_auc": 0.7613
+    },
+    {
+      "model": "HistGradientBoosting",
+      "scaling": "StandardScaler",
+      "accuracy": 0.7049,
+      "f1": 0.7594,
+      "roc_auc": 0.7613
+    }
+  ],
+  "clustering_sweep": [
+    {
+      "k": 2,
+      "sse": 107290.5083,
+      "silhouette": 0.1564
+    },
+    {
+      "k": 3,
+      "sse": 98363.8991,
+      "silhouette": 0.1666
+    },
+    {
+      "k": 4,
+      "sse": 91557.7139,
+      "silhouette": 0.1178
+    },
+    {
+      "k": 5,
+      "sse": 86634.7111,
+      "silhouette": 0.106
+    },
+    {
+      "k": 6,
+      "sse": 82082.2746,
+      "silhouette": 0.1051
+    },
+    {
+      "k": 7,
+      "sse": 78218.1229,
+      "silhouette": 0.109
+    },
+    {
+      "k": 8,
+      "sse": 75135.3643,
+      "silhouette": 0.114
+    },
+    {
+      "k": 9,
+      "sse": 72365.005,
+      "silhouette": 0.1225
+    },
+    {
+      "k": 10,
+      "sse": 69993.0557,
+      "silhouette": 0.1034
+    }
+  ],
+  "clustering_comparison": [
+    {
+      "method": "K-Means (k=5)",
+      "sse": 86634.7111,
+      "silhouette": 0.1076
+    },
+    {
+      "method": "Hierarchical Ward (k=5)",
+      "sse": 93691.1155,
+      "silhouette": 0.0736
+    }
+  ],
+  "clustering_ari": 0.3149,
+  "clustering_scaling": [
+    {
+      "method": "K-Means (k=5)",
+      "scaling": "Unscaled (raw counts)",
+      "sse_own_space": 16565542.4722,
+      "silhouette": 0.6232
+    },
+    {
+      "method": "K-Means (k=5)",
+      "scaling": "StandardScaler",
+      "sse_own_space": 86634.7111,
+      "silhouette": 0.1076
+    },
+    {
+      "method": "K-Means (k=5)",
+      "scaling": "MinMaxScaler",
+      "sse_own_space": 914.8528,
+      "silhouette": 0.1779
+    }
+  ],
+  "cluster_profiles": [
+    {
+      "cluster_kmeans": 0,
+      "user_count": 1773,
+      "user_pct": 29.354,
+      "mean_rating": 3.901,
+      "n_ratings": 107.155,
+      "segment_name": "Balanced Drama/Romance Fans"
+    },
+    {
+      "cluster_kmeans": 1,
+      "user_count": 268,
+      "user_pct": 4.437,
+      "mean_rating": 3.741,
+      "n_ratings": 108.903,
+      "segment_name": "Balanced Children's/Animation Fans"
+    },
+    {
+      "cluster_kmeans": 2,
+      "user_count": 1226,
+      "user_pct": 20.298,
+      "mean_rating": 3.727,
+      "n_ratings": 115.206,
+      "segment_name": "Balanced Action/Sci-Fi Fans"
+    },
+    {
+      "cluster_kmeans": 3,
+      "user_count": 288,
+      "user_pct": 4.768,
+      "mean_rating": 3.835,
+      "n_ratings": 74.236,
+      "segment_name": "Balanced Thriller/Crime Fans"
+    },
+    {
+      "cluster_kmeans": 4,
+      "user_count": 2485,
+      "user_pct": 41.142,
+      "mean_rating": 3.53,
+      "n_ratings": 248.859,
+      "segment_name": "Balanced Comedy/Horror Fans"
+    }
+  ],
+  "pca_explained_variance": [
+    0.171,
+    0.1614
+  ],
+  "association": {
+    "basket_shape": [
+      6032,
+      300
+    ],
+    "used_min_support": 0.1,
+    "min_confidence": 0.5,
+    "n_frequent_itemsets": 3196,
+    "n_rules": 5793,
+    "runtime_seconds": 1.7,
+    "top_10_rules": [
+      {
+        "rule_str": "Reservoir Dogs (1992) -> Pulp Fiction (1994), The Usual Suspects (1995)",
+        "support": 0.1016,
+        "confidence": 0.6161,
+        "lift": 3.5905
+      },
+      {
+        "rule_str": "Pulp Fiction (1994), The Usual Suspects (1995) -> Reservoir Dogs (1992)",
+        "support": 0.1016,
+        "confidence": 0.5923,
+        "lift": 3.5905
+      },
+      {
+        "rule_str": "The Fugitive (1993), The Terminator (1984) -> Die Hard (1988)",
+        "support": 0.1074,
+        "confidence": 0.7633,
+        "lift": 3.4564
+      },
+      {
+        "rule_str": "Lethal Weapon (1987), Raiders of the Lost Ark (1981) -> Die Hard (1988)",
+        "support": 0.1031,
+        "confidence": 0.7604,
+        "lift": 3.4435
+      },
+      {
+        "rule_str": "Die Hard (1988), Star Wars: Episode VI - Return of the Jedi (1983) -> Indiana Jones and the Last Crusade (1989)",
+        "support": 0.1025,
+        "confidence": 0.7161,
+        "lift": 3.3304
+      },
+      {
+        "rule_str": "Alien (1979), Star Wars: Episode VI - Return of the Jedi (1983) -> Aliens (1986)",
+        "support": 0.1152,
+        "confidence": 0.7563,
+        "lift": 3.2102
+      },
+      {
+        "rule_str": "Aliens (1986) -> Alien (1979), The Terminator (1984)",
+        "support": 0.1308,
+        "confidence": 0.5552,
+        "lift": 3.2019
+      },
+      {
+        "rule_str": "Alien (1979), The Terminator (1984) -> Aliens (1986)",
+        "support": 0.1308,
+        "confidence": 0.7543,
+        "lift": 3.2019
+      },
+      {
+        "rule_str": "GoodFellas (1990), The Godfather (1972) -> The Godfather: Part II (1974)",
+        "support": 0.1081,
+        "confidence": 0.7644,
+        "lift": 3.193
+      },
+      {
+        "rule_str": "Alien (1979), Terminator 2: Judgment Day (1991) -> Aliens (1986)",
+        "support": 0.1265,
+        "confidence": 0.7517,
+        "lift": 3.191
+      }
+    ]
+  },
+  "best_classifier": "HistGradientBoosting",
+  "recommender_eval": [
+    {
+      "strategy": "Popularity Baseline",
+      "precision_at_10": 0.0163,
+      "hit_rate_at_10": 0.1259,
+      "n_eval_users": 294
+    },
+    {
+      "strategy": "Cluster-Only",
+      "precision_at_10": 0.0231,
+      "hit_rate_at_10": 0.1735,
+      "n_eval_users": 294
+    },
+    {
+      "strategy": "Apriori + Cluster",
+      "precision_at_10": 0.0306,
+      "hit_rate_at_10": 0.2109,
+      "n_eval_users": 294
+    },
+    {
+      "strategy": "Full Hybrid (Rules+Cluster+Clf)",
+      "precision_at_10": 0.035,
+      "hit_rate_at_10": 0.2347,
+      "n_eval_users": 294
+    }
+  ],
+  "sample_user_1_recs": [
+    {
+      "movie_id": 1196,
+      "title": "Star Wars: Episode V - The Empire Strikes Back (1980)",
+      "genres": "Action|Adventure|Drama|Sci-Fi|War",
+      "hybrid_score": 0.9284,
+      "p_like": 0.8568,
+      "source": "Association Rule",
+      "reason": "Because you liked Ferris Bueller's Day Off (1986), Star Wars: Episode IV - A New Hope (1977) (lift=2.05, conf=0.86)"
+    },
+    {
+      "movie_id": 593,
+      "title": "The Silence of the Lambs (1991)",
+      "genres": "Drama|Thriller",
+      "hybrid_score": 0.9116,
+      "p_like": 0.96,
+      "source": "Association Rule",
+      "reason": "Because you liked Fargo (1996), The Sixth Sense (1999) (lift=2.06, conf=0.77)"
+    },
+    {
+      "movie_id": 50,
+      "title": "The Usual Suspects (1995)",
+      "genres": "Crime|Thriller",
+      "hybrid_score": 0.9082,
+      "p_like": 0.9177,
+      "source": "Association Rule",
+      "reason": "Because you liked Fargo (1996), The Sixth Sense (1999) (lift=2.47, conf=0.66)"
+    },
+    {
+      "movie_id": 318,
+      "title": "The Shawshank Redemption (1994)",
+      "genres": "Drama",
+      "hybrid_score": 0.9041,
+      "p_like": 0.9616,
+      "source": "Association Rule",
+      "reason": "Because you liked Schindler's List (1993), The Sixth Sense (1999) (lift=2.14, conf=0.73)"
+    },
+    {
+      "movie_id": 296,
+      "title": "Pulp Fiction (1994)",
+      "genres": "Crime|Drama",
+      "hybrid_score": 0.8947,
+      "p_like": 0.9284,
+      "source": "Association Rule",
+      "reason": "Because you liked Fargo (1996), Star Wars: Episode IV - A New Hope (1977) (lift=2.32, conf=0.68)"
+    }
+  ],
+  "cold_start_recs": [
+    {
+      "movie_id": 1196,
+      "title": "Star Wars: Episode V - The Empire Strikes Back (1980)",
+      "genres": "Action|Adventure|Drama|Sci-Fi|War",
+      "hybrid_score": 0.8905,
+      "p_like": 0.7809,
+      "source": "Association Rule",
+      "reason": "Because you liked Star Wars: Episode IV - A New Hope (1977), The Matrix (1999) (lift=2.08, conf=0.86)"
+    },
+    {
+      "movie_id": 1291,
+      "title": "Indiana Jones and the Last Crusade (1989)",
+      "genres": "Action|Adventure",
+      "hybrid_score": 0.8791,
+      "p_like": 0.7587,
+      "source": "Association Rule",
+      "reason": "Because you liked Raiders of the Lost Ark (1981), The Matrix (1999) (lift=2.89, conf=0.62)"
+    },
+    {
+      "movie_id": 1240,
+      "title": "The Terminator (1984)",
+      "genres": "Action|Sci-Fi|Thriller",
+      "hybrid_score": 0.8073,
+      "p_like": 0.7552,
+      "source": "Association Rule",
+      "reason": "Because you liked Raiders of the Lost Ark (1981), The Matrix (1999) (lift=2.38, conf=0.66)"
+    },
+    {
+      "movie_id": 1036,
+      "title": "Die Hard (1988)",
+      "genres": "Action|Thriller",
+      "hybrid_score": 0.8026,
+      "p_like": 0.7584,
+      "source": "Association Rule",
+      "reason": "Because you liked Raiders of the Lost Ark (1981), The Matrix (1999) (lift=2.66, conf=0.59)"
+    },
+    {
+      "movie_id": 1210,
+      "title": "Star Wars: Episode VI - Return of the Jedi (1983)",
+      "genres": "Action|Adventure|Romance|Sci-Fi|War",
+      "hybrid_score": 0.7516,
+      "p_like": 0.7097,
+      "source": "Association Rule",
+      "reason": "Because you liked Star Wars: Episode IV - A New Hope (1977), The Matrix (1999) (lift=2.05, conf=0.72)"
+    }
+  ],
+  "figures": [
+    "fig01_time_series_control_limits.png",
+    "fig02_bar_charts.png",
+    "fig03_histograms_and_qq.png",
+    "fig04_pie_chart.png",
+    "fig05_boxplots_before_after.png",
+    "fig06_scatter_bubble_anomalies.png",
+    "fig07_anomaly_score_plot.png",
+    "fig08_outlier_roc_pr.png",
+    "fig09_outlier_metrics_bar.png",
+    "fig10_classifier_roc_pr.png",
+    "fig11_classifier_metrics_bar.png",
+    "fig12_classifier_confusion_matrices.png",
+    "fig13_clustering_elbow_dendrogram.png",
+    "fig14_clustering_pca_heatmap.png",
+    "fig15_association_rules_lift.png",
+    "fig16_scaling_comparison.png",
+    "fig17_recommender_evaluation.png"
+  ]
+}

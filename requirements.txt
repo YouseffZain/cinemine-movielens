@@ -1,0 +1,11 @@
+# Runtime dependencies for CineMine (Streamlit app + data-mining pipeline).
+# Pinned to the tested local environment (Python 3.11).
+streamlit==1.68.0
+pandas==3.1.2
+numpy==2.4.6
+matplotlib==3.11.2
+seaborn==0.13.2
+scikit-learn==1.9.1
+scipy==1.17.1
+mlxtend==0.25.0
+pillow==13.0.0

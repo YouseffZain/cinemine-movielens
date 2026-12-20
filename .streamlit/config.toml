@@ -1,0 +1,86 @@
+# CineMine theme — Netflix-inspired "dark room" with a purple/orange brand.
+# Pure-black canvas, layered dark cards, bold cinematic type, crisp 4px CTAs.
+
+[theme]
+base = "dark"
+
+# Brand palette
+primaryColor = "#7C3AED"                # vivid violet CTA (white text passes AA)
+backgroundColor = "#000000"             # dark-room canvas
+secondaryBackgroundColor = "#141414"    # layered card / widget surface
+textColor = "#FFFFFF"
+linkColor = "#FB923C"                   # warm orange links & highlights
+borderColor = "#2F2F2F"                 # subtle Netflix-style hairline
+codeBackgroundColor = "#141414"
+codeTextColor = "#E5E5E5"
+
+# Semantic palette tuned for purple/orange
+redColor = "#F87171"
+orangeColor = "#FB923C"
+orangeBackgroundColor = "#2A1608"
+orangeTextColor = "#FDBA74"
+yellowColor = "#FBBF24"
+greenColor = "#34D399"
+blueColor = "#A78BFA"
+blueBackgroundColor = "#1E1233"
+blueTextColor = "#C4B5FD"
+violetColor = "#A78BFA"
+violetBackgroundColor = "#1E1233"
+violetTextColor = "#C4B5FD"
+grayColor = "#A3A3A3"
+
+# Typography — Netflix Sans fallback stack via Inter
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
+codeFontSize = "0.85rem"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontSizes = ["48px", "30px", "22px", "18px", "16px", "14px"]
+headingFontWeights = [800, 700, 700, 600, 600, 500]
+metricValueFontSize = "1.85rem"
+metricValueFontWeight = 800
+linkUnderline = false
+
+# Shape & spacing — small radii, content-first density
+baseRadius = "8px"
+buttonRadius = "4px"
+paddingTop = "1rem"
+paddingBottom = "2.5rem"
+showWidgetBorder = true
+showSidebarBorder = false
+
+# Dataframe chrome
+dataframeBorderColor = "#2F2F2F"
+dataframeHeaderBackgroundColor = "#1F1F1F"
+dataframeHeaderTextColor = "#FFFFFF"
+
+# Chart palettes: purple/orange brand pair on the dark-room surface
+chartCategoricalColors = [
+  "#A78BFA", "#FB923C", "#C084FC", "#FDBA74", "#8B5CF6",
+  "#F97316", "#DDD6FE", "#EA580C", "#6D28D9", "#FED7AA",
+]
+chartSequentialColors = [
+  "#0A0A0A", "#1A1026", "#2E1A50", "#4C1D95", "#6D28D9",
+  "#8B5CF6", "#A78BFA", "#D8B4FE", "#FDBA74", "#FB923C",
+]
+chartDivergingColors = [
+  "#4C1D95", "#6D28D9", "#8B5CF6", "#C4B5FD", "#141414",
+  "#FED7AA", "#FDBA74", "#FB923C", "#F97316", "#C2410C",
+]
+
+# Pure-black sidebar with the same layered card surfaces
+[theme.sidebar]
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#141414"
+codeBackgroundColor = "#141414"
+codeTextColor = "#E5E5E5"
+textColor = "#FFFFFF"
+borderColor = "#2F2F2F"
+primaryColor = "#7C3AED"
+linkColor = "#FB923C"
+paddingTop = "1rem"
+paddingBottom = "1.25rem"
+
+[client]
+toolbarMode = "minimal"

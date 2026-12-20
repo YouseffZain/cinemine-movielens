@@ -1,0 +1,17 @@
+# Local environment
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.ipynb_checkpoints/
+
+# Raw MovieLens 1M data is downloaded at runtime (GroupLens license)
+data/ml-1m/
+data/ml-1m.zip
+
+# Deployment secrets (if added later)
+.streamlit/secrets.toml
+
+# Packaging / AI-agent artifacts
+CineMine_Submission.zip
+.agents/
