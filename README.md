@@ -56,6 +56,24 @@ python build_report.py
 
 To inspect the step-by-step analysis notebook, open `notebook/CineMine.ipynb` in Jupyter / VS Code using the `.venv` kernel.
 
+> `requirements.txt` contains only the runtime dependencies needed by the deployed Streamlit app and pipeline. The full local/notebook freeze (including Jupyter, testing, and macOS-only packages) is kept in `requirements-dev.txt`.
+
+---
+
+## Deploy on Streamlit Community Cloud
+
+The public GitHub repository is deployment-ready:
+**[YouseffZain/cinemine-movielens](https://github.com/YouseffZain/cinemine-movielens)**
+
+1. Open the prefilled deployment page:
+   `https://share.streamlit.io/deploy?repository=YouseffZain%2Fcinemine-movielens&branch=main&mainModule=app.py`
+2. Sign in with GitHub.
+3. Confirm **Repository** `YouseffZain/cinemine-movielens`, **Branch** `main`, **Main file path** `app.py`.
+4. Optional: open **Advanced settings** and select **Python 3.11** (matches the tested environment), and choose a custom subdomain such as `cinemine`.
+5. Click **Deploy**.
+
+On first launch, if `data/ml-1m/` is missing, the app automatically downloads and extracts the MovieLens 1M dataset from GroupLens. No dataset files need to be committed to the repository, in line with the GroupLens license.
+
 ---
 
 ## Project Structure
